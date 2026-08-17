@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharmacy Management System — Product Design Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14213D;
+    --slate:#5C6478;
+    --paper:#F7F7F5;
+    --surface:#FFFFFF;
+    --line:#E4E4E0;
+    --teal:#0F6E63;
+    --teal-tint:#E8F2F0;
+    --amber:#B4650A;
+    --amber-tint:#FCF1E1;
+    --red:#B3261E;
+    --red-tint:#FBEAE9;
+    --display: 'Space Grotesk', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  .wrap{max-width:960px; margin:0 auto; padding:0 32px;}
+
+  /* ---------- Header / hero ---------- */
+  header.hero{
+    background:var(--ink);
+    color:#fff;
+    padding:88px 0 64px;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#9FB0C9;
+    margin-bottom:20px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:7px; height:7px; border-radius:50%;
+    background:var(--teal);
+    display:inline-block;
+  }
+  h1.title{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:clamp(34px, 5vw, 52px);
+    line-height:1.08;
+    letter-spacing:-0.01em;
+    max-width:760px;
+  }
+  .subtitle{
+    font-size:17px;
+    color:#C7D0E0;
+    margin-top:20px;
+    max-width:600px;
+  }
+  .meta-row{
+    display:flex; flex-wrap:wrap; gap:28px;
+    margin-top:40px;
+    padding-top:28px;
+    border-top:1px solid rgba(255,255,255,.15);
+  }
+  .meta-item .k{
+    font-family:var(--mono); font-size:11px; letter-spacing:.08em;
+    text-transform:uppercase; color:#8B9AB5;
+  }
+  .meta-item .v{ font-size:14px; margin-top:4px; color:#EDEFF3; }
+
+  /* ---------- Friction meter (signature element) ---------- */
+  .friction-meter{
+    margin-top:44px;
+    max-width:560px;
+  }
+  .fm-label{
+    font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    color:#8B9AB5; margin-bottom:10px;
+  }
+  .fm-track{
+    position:relative;
+    height:6px;
+    border-radius:99px;
+    background:linear-gradient(90deg, var(--teal) 0%, var(--amber) 50%, var(--red) 100%);
+  }
+  .fm-points{ display:flex; justify-content:space-between; margin-top:10px; }
+  .fm-points span{ font-family:var(--mono); font-size:11px; color:#C7D0E0; }
+
+  /* ---------- Section shell ---------- */
+  section{ padding:64px 0; border-bottom:1px solid var(--line); }
+  section:last-of-type{ border-bottom:none; }
+  .section-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:32px; }
+  .section-tag{
+    font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--teal); background:var(--teal-tint); padding:4px 10px; border-radius:99px;
+    white-space:nowrap;
+  }
+  h2{
+    font-family:var(--display); font-weight:600; font-size:26px; letter-spacing:-0.01em;
+  }
+  p.lead{ font-size:16px; color:var(--slate); max-width:680px; }
+
+  /* ---------- Users table ---------- */
+  .users-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:28px; }
+  .user-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px;
+  }
+  .user-card h3{ font-family:var(--display); font-size:15px; margin-bottom:10px; }
+  .user-card .row{ font-size:13px; margin-top:8px; }
+  .user-card .row .k{ color:var(--slate); display:block; font-size:11px; text-transform:uppercase; letter-spacing:.05em; font-family:var(--mono); margin-bottom:2px;}
+
+  /* ---------- Feature blocks ---------- */
+  .feature{ margin-bottom:44px; }
+  .feature:last-child{ margin-bottom:0; }
+  .feature-head{ display:flex; align-items:center; gap:12px; margin-bottom:10px;}
+  .feature-num{
+    font-family:var(--mono); font-size:12px; color:var(--slate);
+    border:1px solid var(--line); border-radius:6px; padding:2px 8px;
+  }
+  .feature h3{ font-family:var(--display); font-size:19px; }
+  .feature .moment{ font-size:14px; color:var(--slate); margin-bottom:14px; }
+  .feature .interp{
+    background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--teal);
+    border-radius:8px; padding:14px 16px; font-size:14px; color:var(--ink); margin-bottom:16px;
+  }
+  .decisions{ display:grid; gap:10px; }
+  .decision{
+    display:flex; gap:10px; font-size:14px; color:var(--slate); align-items:flex-start;
+  }
+  .decision .bullet{
+    width:6px; height:6px; border-radius:50%; background:var(--amber); margin-top:7px; flex-shrink:0;
+  }
+  .decision b{ color:var(--ink); }
+
+  /* Mini mockup chips — small illustrative recreations, not stock imagery */
+  .mock-row{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .chip{
+    font-family:var(--mono); font-size:11px; padding:6px 10px; border-radius:8px; border:1px solid;
+  }
+  .chip.critical{ background:var(--red-tint); color:var(--red); border-color:rgba(179,38,30,.25); }
+  .chip.warning{ background:var(--amber-tint); color:var(--amber); border-color:rgba(180,101,10,.25); }
+  .chip.ok{ background:var(--teal-tint); color:var(--teal); border-color:rgba(15,110,99,.25); }
+  .chip.neutral{ background:#F0F0EE; color:var(--slate); border-color:var(--line); }
+
+  /* ---------- Challenges ---------- */
+  .challenges{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:28px;}
+  .challenge-card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px; display:flex; flex-direction:column;}
+  .challenge-card .ctag{ font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--slate); margin-bottom:8px;}
+  .challenge-card h4{ font-family:var(--display); font-size:15px; margin-bottom:10px;}
+  .challenge-card p{ font-size:13px; color:var(--slate); flex:1; }
+
+  /* ---------- Design system swatches ---------- */
+  .swatches{ display:flex; gap:12px; flex-wrap:wrap; margin-top:24px;}
+  .swatch{ width:96px; }
+  .swatch .sq{ width:96px; height:64px; border-radius:8px; border:1px solid var(--line); }
+  .swatch .name{ font-family:var(--mono); font-size:11px; margin-top:8px; color:var(--ink);}
+  .swatch .hex{ font-family:var(--mono); font-size:10px; color:var(--slate);}
+
+  .comp-list{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:24px; }
+  .comp-pill{
+    background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:10px 12px;
+    font-size:12px; text-align:center; color:var(--slate);
+  }
+
+  /* ---------- Reflection ---------- */
+  .reflection{
+    background:var(--ink); color:#EDEFF3; border-radius:16px; padding:40px; margin-top:8px;
+  }
+  .reflection .qmark{ font-family:var(--display); font-size:40px; color:var(--teal); line-height:1; margin-bottom:10px;}
+  .reflection p{ font-size:16px; max-width:680px; color:#D7DCE6; }
+
+  footer{ padding:40px 0 60px; }
+  footer .foot-row{ display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--slate); flex-wrap:wrap; gap:12px;}
+
+  @media (max-width:720px){
+    .users-grid, .challenges{ grid-template-columns:1fr; }
+    .comp-list{ grid-template-columns:repeat(2,1fr); }
+    .meta-row{ gap:20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Product Design Case Study</div>
+    <h1 class="title">Three moments, one pharmacy system — calibrating friction where it actually matters</h1>
+    <p class="subtitle">A safety-critical POS flow, a manager's triage dashboard, and a supplier financial document — designed as three distinct problems, tied together by one design system.</p>
+
+    <div class="meta-row">
+      <div class="meta-item"><div class="k">Role</div><div class="v">Product Designer (solo)</div></div>
+      <div class="meta-item"><div class="k">Scope</div><div class="v">3 feature flows · 3 design challenges · design system</div></div>
+      <div class="meta-item"><div class="k">Tools</div><div class="v">Figma · FigJam</div></div>
+    </div>
+
+    <div class="friction-meter">
+      <div class="fm-label">The thesis of this project — friction, calibrated to risk</div>
+      <div class="fm-track"></div>
+      <div class="fm-points"><span>No friction</span><span>Confirm</span><span>Hard block</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="section-head"><span class="section-tag">The problem</span></div>
+    <h2>Speed and safety pull in opposite directions</h2>
+    <p class="lead" style="margin-top:12px;">A Pharmacy Management System handles regulated, safety-critical data, but still has to keep a queue moving at the counter. Every decision in this case study traces back to that tension — how much friction does a given mistake actually deserve?</p>
+
+    <div class="users-grid">
+      <div class="user-card">
+        <h3>Cashier / Pharmacist</h3>
+        <div class="row"><span class="k">Context</span>Fast-paced, customer waiting</div>
+        <div class="row"><span class="k">Goal</span>Complete billing correctly</div>
+        <div class="row"><span class="k">Pain point</span>Getting blocked with no clear next step</div>
+      </div>
+      <div class="user-card">
+        <h3>Store Manager</h3>
+        <div class="row"><span class="k">Context</span>Daily operational oversight</div>
+        <div class="row"><span class="k">Goal</span>Catch problems before they're losses</div>
+        <div class="row"><span class="k">Pain point</span>Alert fatigue — everything looks urgent</div>
+      </div>
+      <div class="user-card">
+        <h3>Admin / Owner</h3>
+        <div class="row"><span class="k">Context</span>Multi-store, desk-based</div>
+        <div class="row"><span class="k">Goal</span>Maintain visibility and trust</div>
+        <div class="row"><span class="k">Pain point</span>No single place to see what's owed</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="section-head"><span class="section-tag">Three features</span></div>
+    <h2>Each moment designed around its own risk profile</h2>
+
+    <div style="margin-top:36px;">
+
+      <div class="feature">
+        <div class="feature-head"><span class="feature-num">01</span><h3>Expired-Medicine Sale Prevention</h3></div>
+        <div class="moment">The moment: a cashier scans an item mid-sale and the batch has expired.</div>
+        <div class="interp">The block had to be impossible to miss, offer an immediate valid path forward, and log itself automatically — compliance shouldn't require the cashier to think about it.</div>
+        <div class="decisions">
+          <div class="decision"><span class="bullet"></span><span><b>Inline banner, not a modal</b> — keeps the rest of the cart interactive instead of stopping the whole queue.</span></div>
+          <div class="decision"><span class="bullet"></span><span><b>Icon + color together</b> — a badge, not just a red row, so the warning reads for colorblind users.</span></div>
+          <div class="decision"><span class="bullet"></span><span><b>No cashier-level override</b> — the block is a system rule, not a judgment call under pressure.</span></div>
+        </div>
+        <div class="mock-row">
+          <span class="chip critical">Batch expired — blocked</span>
+          <span class="chip warning">Alternate batch found</span>
+          <span class="chip ok">Swap batch</span>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-head"><span class="feature-num">02</span><h3>Near-Expiry & Low-Stock Alert Center</h3></div>
+        <div class="moment">The moment: a manager opens their daily dashboard to decide what needs attention.</div>
+        <div class="interp">A daily triage surface, not a one-time report — needed a clear urgency hierarchy, and every alert had to convert directly into an action.</div>
+        <div class="decisions">
+          <div class="decision"><span class="bullet"></span><span><b>Sorted by urgency, not grouped by type</b> — scanned once, top to bottom.</span></div>
+          <div class="decision"><span class="bullet"></span><span><b>Red reserved for the single most critical band</b> — order and weight carry the rest, so red keeps its meaning.</span></div>
+          <div class="decision"><span class="bullet"></span><span><b>Every alert opens into its natural next action</b> — a PO draft or a disposal flag, not a dead-end detail view.</span></div>
+        </div>
+        <div class="mock-row">
+          <span class="chip critical">Act today · 2</span>
+          <span class="chip warning">This week · 2</span>
+          <span class="chip neutral">Monitor · 2</span>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-head"><span class="feature-num">03</span><h3>Supplier Balance & Statement</h3></div>
+        <div class="moment">The moment: an owner needs to know what's owed, and produce a document credible enough to send externally.</div>
+        <div class="interp">Sits between an operational ledger and a financial document — quick scanning in-app, but the export needed to read as a legitimate standalone artifact.</div>
+        <div class="decisions">
+          <div class="decision"><span class="bullet"></span><span><b>A single aging bar, not colored rows throughout</b> — this is a reference screen consulted calmly, not a triage screen.</span></div>
+          <div class="decision"><span class="bullet"></span><span><b>The exported statement is its own document</b> — letterhead layout, GSTIN, credit terms, built to be emailed or printed.</span></div>
+        </div>
+        <div class="mock-row">
+          <span class="chip ok">Current</span>
+          <span class="chip warning">1–30d overdue</span>
+          <span class="chip critical">31–60d overdue</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="challenges">
+  <div class="wrap">
+    <div class="section-head"><span class="section-tag">Three challenges</span></div>
+    <h2>Stress-testing the same screens against harder conditions</h2>
+    <div class="challenges">
+      <div class="challenge-card">
+        <div class="ctag">Built on Feature 01</div>
+        <h4>The anxious first-time user</h4>
+        <p>Explanatory copy and reassurance fade out automatically as the system tracks how many times this cashier has hit this alert — no settings toggle, no jarring switch.</p>
+      </div>
+      <div class="challenge-card">
+        <div class="ctag">Built on Feature 02</div>
+        <h4>One system, three screen sizes</h4>
+        <p>POS gets none of it — not their decision. Desktop gets the full triage dashboard. Mobile gets a summary and one-tap escalation only.</p>
+      </div>
+      <div class="challenge-card">
+        <div class="ctag">A new moment</div>
+        <h4>Designing for an irreversible mistake</h4>
+        <p>A manual stock adjustment: threshold-based escalation, manager PIN plus a visible explanation of stakes — friction targets the risk, not the number.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="system">
+  <div class="wrap">
+    <div class="section-head"><span class="section-tag">Design system</span></div>
+    <h2>One token set, reused across three unrelated problems</h2>
+    <p class="lead" style="margin-top:12px;">Designing the system before the screens is what makes three otherwise-disconnected features read as one coherent product.</p>
+
+    <div class="swatches">
+      <div class="swatch"><div class="sq" style="background:#14213D;"></div><div class="name">Ink</div><div class="hex">#14213D</div></div>
+      <div class="swatch"><div class="sq" style="background:#5C6478;"></div><div class="name">Slate</div><div class="hex">#5C6478</div></div>
+      <div class="swatch"><div class="sq" style="background:#F7F7F5; border-color:#ddd;"></div><div class="name">Paper</div><div class="hex">#F7F7F5</div></div>
+      <div class="swatch"><div class="sq" style="background:#0F6E63;"></div><div class="name">Teal</div><div class="hex">#0F6E63</div></div>
+      <div class="swatch"><div class="sq" style="background:#B4650A;"></div><div class="name">Amber</div><div class="hex">#B4650A</div></div>
+      <div class="swatch"><div class="sq" style="background:#B3261E;"></div><div class="name">Red</div><div class="hex">#B3261E</div></div>
+    </div>
+
+    <div class="comp-list">
+      <div class="comp-pill">Button (4 states)</div>
+      <div class="comp-pill">Status chip</div>
+      <div class="comp-pill">Inline banner</div>
+      <div class="comp-pill">Cart / list row</div>
+      <div class="comp-pill">Metric card</div>
+      <div class="comp-pill">Aging bar</div>
+      <div class="comp-pill">Data table row</div>
+      <div class="comp-pill">PIN modal</div>
+      <div class="comp-pill">Filter chip</div>
+      <div class="comp-pill">Empty state</div>
+      <div class="comp-pill">Icon badge</div>
+      <div class="comp-pill">Statement layout</div>
+    </div>
+  </div>
+</section>
+
+<section id="reflection">
+  <div class="wrap">
+    <div class="reflection">
+      <div class="qmark">"</div>
+      <p>The strongest constraint on this project wasn't visual — it was deciding, for every screen, how much friction a mistake deserves. A cashier under time pressure, a manager scanning a dashboard, and an owner reviewing a statement each needed a different relationship between urgency and calm. Getting that calibration visibly right — rather than defaulting to "confirm everything" or "red everywhere" — was the actual design problem underneath the brief.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Sachin Kumar M — Product Designer</span>
+      <span>sachinuxportfolio.vercel.app</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
