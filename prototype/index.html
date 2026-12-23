@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pharmacy workspace — interactive concept</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to workspace</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">+</span><span>Pharmacy<span class="brand-sub">WORKSPACE</span></span></a>
+      <nav aria-label="Workspace">
+        <button data-view="pos" class="nav-button active" aria-current="page"><span aria-hidden="true">▤</span> Point of sale</button>
+        <button data-view="alerts" class="nav-button"><span aria-hidden="true">◉</span> Inventory alerts</button>
+        <button data-view="suppliers" class="nav-button"><span aria-hidden="true">▦</span> Supplier ledger</button>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="demo-badge">Concept prototype</span>
+        <a href="../index.html">← View design case study</a>
+        <a href="../docs/MINI-PRD.md">Mini PRD</a>
+      </div>
+    </aside>
+    <main id="main">
+      <header class="topbar"><span>Single store / Demo workspace</span><span class="date">Example date: 23 Dec 2026</span></header>
+      <div class="content">
+        <div class="notice"><strong>Demo only.</strong> Synthetic records; changes reset on reload. Do not use for real pharmacy or financial operations.</div>
+        <div id="feedback" role="status" aria-live="polite" class="feedback" hidden></div>
+        <section id="view" aria-label="Workspace screen"></section>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
