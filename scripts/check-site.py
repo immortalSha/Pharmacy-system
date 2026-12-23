@@ -67,7 +67,9 @@ for origin, page in pages.items():
     for url in page.references:
         check_reference(url, origin)
 
-for css in (ROOT / "assets" / "css").rglob("*.css"):
+for css in ROOT.rglob("*.css"):
+    if any(part in {".git", "node_modules"} for part in css.relative_to(ROOT).parts):
+        continue
     for match in re.finditer(r"""url\(\s*(['"]?)(.*?)\1\s*\)""", css.read_text(encoding="utf-8"), re.I):
         check_reference(match.group(2), css)
 
